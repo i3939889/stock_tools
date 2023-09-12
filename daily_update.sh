@@ -1,6 +1,6 @@
 #!/bin/bash
-python update_price.py
-python update_ta.py
-python update_signal.py
-python update_macd_plot.py
-python macd_bt.py
+python3 update_price.py
+python3 update_ta.py
+python3 update_signal.py
+python3 update_macd_plot.py
+python3 macd_bt.py
