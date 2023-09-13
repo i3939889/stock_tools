@@ -45,6 +45,7 @@ def btloop(strategy: Strategy, price_dist: str):
         df = pd.read_csv(f, header=0)
         df['Date'] = pd.to_datetime(df['Date'])
         df = df.set_index('Date')
+        df = df.dropna()
         bt = Backtest(df, strategy,
               cash=100000, commission=.002,
               trade_on_close=True,
