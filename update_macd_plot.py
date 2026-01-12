@@ -82,6 +82,8 @@ def generate_macd_html(code_csv, output_filename):
     f.close()
 
 def main():
+    macd_diff_csv = sys.argv[1]
+    code_files = sys.argv[2:]
 
     for filename in code_files:
         plot_macd_pngs(filename)

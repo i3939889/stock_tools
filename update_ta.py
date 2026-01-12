@@ -4,6 +4,7 @@ from ta import add_all_ta_features
 from ta.trend import MACD
 from ta.volatility import BollingerBands
 from datetime import datetime
+import sys
 
 price_dist = 'data/tw/'
 
@@ -43,6 +44,11 @@ def main():
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        price_dist = sys.argv[1]
+    else:
+        price_dist = 'data/tw/'
+        
     main()
 
 

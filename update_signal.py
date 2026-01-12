@@ -3,8 +3,10 @@ import pandas as pd
 from ta import add_all_ta_features
 from ta.trend import MACD
 from datetime import datetime
+import sys
 
 dist = 'data/tw/'
+prefix = 'tw_'
 
 MACD_SIG_NTOP = 0 # macd signal, diff from negtive to positive
 MACD_SIG_TTON = 1 # macd signal, diff from positive to negtive
@@ -25,10 +27,26 @@ def upd_macd_signal_list(signal_option, signal_range_ticks, output_filename):
         if not 'csv' in filename:
             continue
 
-        df = pd.read_csv(f, header=0)
-        max = df['macd_diff'].max()
-        min = df['macd_diff'].min()
-        intv = (abs(min)) / 3
+        # Read CSV, skipping the first 3 rows which contain headers
+        df = pd.read_csv(f, skiprows=3, header=None)
+        # Assign column names based on the original structure
+        df.columns = ['Date', 'Open', 'High', 'Low', 'Close', 'Volume', 'Repaired?', 'macd', 'macd_signal', 'macd_diff', 'bollinger_hband', 'bollinger_lband', 'bollinger_mavg', 'bollinger_wband']
+        
+        # Convert columns to numeric where needed
+        numeric_cols = ['macd_diff', 'macd', 'macd_signal']
+        for col in numeric_cols:
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors='coerce')
+        
+        # Drop rows with NaN values in macd_diff
+        df = df.dropna(subset=['macd_diff'])
+        
+        if len(df) < 3:  # Need at least 3 data points
+            continue
+            
+        max_val = df['macd_diff'].max()
+        min_val = df['macd_diff'].min()
+        intv = (abs(min_val)) / 3
 
         diff0 = df.iloc[-3]['macd_diff']
         diff1 = df.iloc[-2]['macd_diff']
@@ -59,11 +77,18 @@ def main():
     sdtr = datetime.now().strftime('%Y%m%d')
 
     # update signal list
-    output_file_name = 'macd_ntop_{0}.csv'.format(sdtr)
+    output_file_name = '{1}macd_ntop_{0}.csv'.format(sdtr, prefix)
     upd_macd_signal_list(MACD_SIG_NTOP, 3, output_file_name)
 
-    output_file_name = 'macd_tton_{0}.csv'.format(sdtr)
+    output_file_name = '{1}macd_tton_{0}.csv'.format(sdtr, prefix)
     upd_macd_signal_list(MACD_SIG_TTON, 3, output_file_name)
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        dist = sys.argv[1]
+        prefix = sys.argv[2]
+    else:
+        dist = 'data/us/'
+        prefix = 'us_'
+
     main()
